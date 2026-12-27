@@ -625,27 +625,32 @@ Used by `GET /online-services/{id}/authorities`.
 ### 1.8 JZuFi representations ✅ (implemented)
 
 ```
-GET /v1/servicedescriptions/{id}/jzufi-2-3?validdate=   # service description as JZuFi 2.3
-GET /v1/onlineservices/{id}/jzufi-2-3?validdate=        # online service as JZuFi 2.3
+GET /v2/servicedescriptions/{id}/jzufi-2-3   # service description as JZuFi 2.3
+GET /v2/onlineservices/{id}/jzufi-2-3        # online service as JZuFi 2.3
 ```
 
 JZuFi is the JSON form of the XZuFi standard (2.3.1); these endpoints
 return the provider's canonical object without the Suchdienst's search
-model. Both are current (`v1`, tag "JZuFi"), not marked deprecated, and
-replace the deprecated `/v3/servicedescriptions/jzufi` (1.10). The optional
-`validdate` (`yyyy-MM-dd`) is not exposed by this project. The same
-resources exist as `jzufi-2-2` and for organisation units
-(`/v1/organisationunits/{id}/jzufi-2-3`); they are not implemented.
+model. Both are current (`v2`, tag "JZuFi"), not marked deprecated, and
+replace the deprecated `v1` paths of the same name (1.10). Compared with
+`v1` the `validdate` parameter is gone and the objects carry additional
+`@type` discriminator fields (for example `OnlinedienstErweitert` at the top
+level of an online service and `LeistungsstrukturObjektMitVerrichtung` in
+`struktur`); the field structure of the Köln reference objects is otherwise
+identical. The same resources exist as `/v1/…/jzufi-2-2` and for
+organisation units (`/v2/organisationunits/{id}/jzufi-2-3`); they are not
+implemented.
 
-Verified on 2026-09-30: `Accept: application/json` (or no `Accept` header)
-answers 200 `application/json`; `Accept: application/xml` answers 401. An
-unknown id yields the usual 404 body. The Köln reference service answered
-with about 24 KB, its online service with about 1.2 KB.
+Verified on 2026-12-27: `Accept: application/json` (or no `Accept` header)
+answers 200 `application/json` without a deprecation header;
+`Accept: application/xml` answers 401. An unknown id yields 404. The Köln
+reference service answered with about 24 KB, its online service with about
+1.3 KB.
 
 Request:
 
 ```
-GET https://pvog.fitko.net/suchdienst/api/v1/servicedescriptions/L100002.LB.121407320/jzufi-2-3
+GET https://pvog.fitko.net/suchdienst/api/v2/servicedescriptions/L100002.LB.121407320/jzufi-2-3
 ```
 
 Response (top-level keys only; the body is XZuFi vocabulary):
@@ -673,9 +678,9 @@ Response (top-level keys only; the body is XZuFi vocabulary):
 }
 ```
 
-The online-service object starts with `bezeichnung`, `bezeichnungIntern`,
-`durchfuehrungWeitereSprachen`, `id`, `kennzeichenOeffentlichAnzeigen`,
-`link`, `sprachversion`, `status`.
+The online-service object starts with `@type`, `bezeichnung`,
+`bezeichnungIntern`, `durchfuehrungWeitereSprachen`, `id`,
+`kennzeichenOeffentlichAnzeigen`, `link`, `sprachversion`, `status`.
 
 Wire model: none by design — the body is passed through as a JSON value
 inside the `RawSourceResponse` envelope; only the HTTP status and JSON
@@ -803,10 +808,26 @@ November 2026. Do not build on them.
 | Endpoint                                             | Replacement                                            | Live check 2026-09-30                                                   |
 | ---------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------- |
 | `GET /v5/servicedescriptions/{ars}/detail?q={lbid}`  | `GET /v6/servicedescriptions/{lbid}/detail?ars=` (1.4) | ✅ still answers 200, with `X-Pvog-Deprecated: true`                    |
-| `GET /v3/relations/{ars}/jzufi?lbids=`               | `GET /v1/relations/jzufi-2-3?ars=&lbids=` ✅           | 400 without the XZuFi version header; shutdown announced for 2026-11-26 |
-| `GET /v3/servicedescriptions/jzufi`                  | `GET /v1/servicedescriptions/{id}/jzufi-2-3` ✅ (1.8)  | 400 without `id`, with `X-Pvog-Deprecated: true`                        |
-| `GET /v2/organisationunits/jzufi`                    | `GET /v1/organisationunits/{id}/jzufi-2-3`             | not exercised                                                           |
+| `GET /v3/relations/{ars}/jzufi?lbids=`               | `GET /v2/relations/jzufi-2-3?ars=&lbids=` ✅           | 400 without the XZuFi version header; shutdown announced for 2026-11-26 |
+| `GET /v3/servicedescriptions/jzufi`                  | `GET /v2/servicedescriptions/{id}/jzufi-2-3` ✅ (1.8)  | 400 without `id`, with `X-Pvog-Deprecated: true`                        |
+| `GET /v2/organisationunits/jzufi`                    | `GET /v2/organisationunits/{id}/jzufi-2-3` ✅          | not exercised                                                           |
 | `GET /v2/locations`, `GET /v2/locations/suggestions` | `/v3/locations/*` (1.1, 1.2)                           | not exercised                                                           |
+
+The `v1` JZuFi 2.3 resources followed. The OpenAPI document marks them
+deprecated, and the weekly drift run first saw the deprecation header on
+2026-11-30. They answer with `X-Pvog-Deprecated: true`,
+`Deprecation: @1794182400` (2026-11-09) and
+`Sunset: Sat, 1 May 2027 00:00:00 GMT`. The deprecations page lists this
+batch under release 9.26.1 (November 2026, removal in May 2027), but with
+the path prefix `/v2` (state of 2026-12-27); the OpenAPI document and the
+live headers mark `/v1` deprecated and `/v2` current.
+
+| Endpoint                                     | Replacement                                           | Live check 2026-12-27                              |
+| -------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------- |
+| `GET /v1/servicedescriptions/{id}/jzufi-2-3` | `GET /v2/servicedescriptions/{id}/jzufi-2-3` ✅ (1.8) | ✅ still answers 200, with the deprecation headers |
+| `GET /v1/onlineservices/{id}/jzufi-2-3`      | `GET /v2/onlineservices/{id}/jzufi-2-3` ✅ (1.8)      | ✅ still answers 200, with the deprecation headers |
+| `GET /v1/relations/jzufi-2-3?ars=&lbids=`    | `GET /v2/relations/jzufi-2-3?ars=&lbids=` ✅          | ✅ still answers 200, with the deprecation headers |
+| `GET /v1/organisationunits/{id}/jzufi-2-3`   | `GET /v2/organisationunits/{id}/jzufi-2-3` ✅         | ✅ still answers 200, with the deprecation headers |
 
 None of them is used by this project.
 
@@ -836,9 +857,9 @@ GET /v1/servicedescriptions/suggestions/{ars}?q={prefix}              # service-
 GET /v1/personalmatters/{ars}                                         # life situations with services in a territory ✅
 GET /v2/client-stats                                                  # object counts per federal state with timestamps ✅
 GET /v5/servicedescriptions/csv?ars={ars}                             # CSV export of all services of a territory ✅
-GET /v1/relations/jzufi-2-3?ars={ars}&lbids={lbid}                    # responsibilities as JZuFi 2.3.1 ✅
+GET /v2/relations/jzufi-2-3?ars={ars}&lbids={lbid}                    # responsibilities as JZuFi 2.3.1 ✅ (2026-12-27)
 GET /v2/organisationunits/titles?ars={ars}&lbId={lbid}                # responsible units, reduced view (see 1.5) ✅
-GET /v1/organisationunits/{id}/jzufi-2-3                              # organisation unit as JZuFi 2.3.1 ✅
+GET /v2/organisationunits/{id}/jzufi-2-3                              # organisation unit as JZuFi 2.3.1 ✅ (2026-12-27)
 ```
 
 The CSV export answers 401 when `Accept: application/json` is sent; request it
@@ -1100,6 +1121,14 @@ checklist for coding agents.
 
 ## Changelog
 
+- **2026-12-27** (raw JZuFi): `/v1/servicedescriptions/{id}/jzufi-2-3` and
+  `/v1/onlineservices/{id}/jzufi-2-3` deprecated upstream (flagged
+  DEPRECATED by the weekly drift run since 2026-11-30, sunset 2027-05-01).
+  The raw client and drift probes moved to the `v2` paths, verified live:
+  200 JSON without a deprecation header, 401 for an XML `Accept`, 404 for an
+  unknown id; the bodies gain `@type` fields and the `validdate` parameter
+  is gone. The `v1` JZuFi 2.3 resources, including relations and
+  organisation units, moved to the deprecated list (1.10).
 - **2026-11-05** (services by LeiKa key):
   `/v2/servicedescriptions/leikahierarchy` verified live and implemented
   (1.9) for `GET /catalog/{serviceCatalogKey}/services`; compared with
