@@ -262,18 +262,18 @@ export function buildUpstreamProbes(): UpstreamProbe[] {
     },
     {
       provider: 'PVOG',
-      endpoint: 'GET /v1/servicedescriptions/{id}/jzufi-2-3',
+      endpoint: 'GET /v2/servicedescriptions/{id}/jzufi-2-3',
       handbookSection: '1.8',
-      url: url(pvog, `/v1/servicedescriptions/${KOELN_SERVICE_ID}/jzufi-2-3`),
+      url: url(pvog, `/v2/servicedescriptions/${KOELN_SERVICE_ID}/jzufi-2-3`),
       kind: ProbeKind.Raw,
       instability:
         'provider representation (JZuFi 2.3), passed through without a wire model',
     },
     {
       provider: 'PVOG',
-      endpoint: 'GET /v1/onlineservices/{id}/jzufi-2-3',
+      endpoint: 'GET /v2/onlineservices/{id}/jzufi-2-3',
       handbookSection: '1.8',
-      url: url(pvog, `/v1/onlineservices/${KOELN_ONLINE_SERVICE_ID}/jzufi-2-3`),
+      url: url(pvog, `/v2/onlineservices/${KOELN_ONLINE_SERVICE_ID}/jzufi-2-3`),
       kind: ProbeKind.Raw,
       instability:
         'provider representation (JZuFi 2.3), passed through without a wire model',

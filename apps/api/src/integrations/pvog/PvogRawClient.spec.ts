@@ -62,7 +62,7 @@ describe('PvogRawClient', () => {
     const url = fetchStub.lastUrl();
     expect(url.origin).toBe('https://pvog.fitko.net');
     expect(url.pathname).toBe(
-      '/suchdienst/api/v1/servicedescriptions/L100002.LB.1/jzufi-2-3',
+      '/suchdienst/api/v2/servicedescriptions/L100002.LB.1/jzufi-2-3',
     );
     expect(url.search).toBe('');
     expect(fetchStub.calls[0].init?.headers).toEqual({
@@ -88,7 +88,7 @@ describe('PvogRawClient', () => {
     const response = await client.getOnlineServiceJzufi('L100002.OD.1');
 
     expect(fetchStub.lastUrl().pathname).toBe(
-      '/suchdienst/api/v1/onlineservices/L100002.OD.1/jzufi-2-3',
+      '/suchdienst/api/v2/onlineservices/L100002.OD.1/jzufi-2-3',
     );
     expect(response).toEqual({
       provider: 'PVOG',
@@ -116,7 +116,7 @@ describe('PvogRawClient', () => {
 
     const url = fetchStub.lastUrl();
     expect(url.pathname).toBe(
-      '/suchdienst/api/v1/servicedescriptions/..%2Fx%2Fy%3Fz%3D1%23f/jzufi-2-3',
+      '/suchdienst/api/v2/servicedescriptions/..%2Fx%2Fy%3Fz%3D1%23f/jzufi-2-3',
     );
     expect(url.search).toBe('');
     expect(url.hash).toBe('');
@@ -162,7 +162,7 @@ describe('PvogRawClient', () => {
       .map(String)
       .join('\n');
     expect(logged).toContain(
-      'https://pvog.fitko.net/suchdienst/api/v1/servicedescriptions/L100002.LB.1/jzufi-2-3',
+      'https://pvog.fitko.net/suchdienst/api/v2/servicedescriptions/L100002.LB.1/jzufi-2-3',
     );
     expect(logged).not.toContain('?');
     expect(logged).not.toContain('nope');

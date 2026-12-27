@@ -27,7 +27,7 @@ export class PvogRawClient extends BaseHttpClient {
    */
   getServiceDescriptionJzufi(id: string): Promise<RawSourceResponse> {
     return this.getJzufi(
-      `/v1/servicedescriptions/${encodeURIComponent(id)}/jzufi-2-3`,
+      `/v2/servicedescriptions/${encodeURIComponent(id)}/jzufi-2-3`,
     );
   }
 
@@ -36,7 +36,7 @@ export class PvogRawClient extends BaseHttpClient {
    */
   getOnlineServiceJzufi(id: string): Promise<RawSourceResponse> {
     return this.getJzufi(
-      `/v1/onlineservices/${encodeURIComponent(id)}/jzufi-2-3`,
+      `/v2/onlineservices/${encodeURIComponent(id)}/jzufi-2-3`,
     );
   }
 
